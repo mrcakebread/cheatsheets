@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caroline — Wine List Reference Guide</title>
+<style>
+:root{--bg:#14110f;--panel:#1e1a17;--card:#26211d;--ink:#f3ece4;--mute:#b9ad9f;--line:#3a332d;--gold:#d4a85a;--spark:#e9d9a6;--rose:#e8a3a8;--white:#e6dc9c;--red:#c2525c;--flag:#f0b44c}
+body.light{--bg:#f7f3ee;--panel:#fff;--card:#fbf8f4;--ink:#231d18;--mute:#6b6056;--line:#e2d9cf;--gold:#9a6b1f;--flag:#a76a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{margin:0;font-size:1.35rem;letter-spacing:.04em}
+h1 small{display:block;font:500 .75rem/1.3 system-ui,sans-serif;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+input[type=search]{flex:1 1 220px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px system-ui,sans-serif}
+button{font:600 13px system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 11px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font:600 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px}
+.chip.on{background:var(--gold);color:#1a1410;border-color:var(--gold)}
+main{max-width:880px;margin:0 auto;padding:12px 14px 60px}
+details.sec{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:12px 0;overflow:hidden}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center;border-left:6px solid var(--c)}
+details.sec>summary::-webkit-details-marker{display:none}
+.count{font:600 12px system-ui,sans-serif;color:var(--mute)}
+.wine{border-top:1px solid var(--line)}
+.wine>summary{list-style:none;cursor:pointer;padding:11px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.wine>summary::-webkit-details-marker{display:none}
+.wn{font-weight:bold}
+.wsub{grid-column:1;color:var(--mute);font:14px system-ui,sans-serif}
+.price{grid-row:1/3;grid-column:2;text-align:right;font:600 14px system-ui,sans-serif;color:var(--gold);white-space:nowrap}
+.price span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.flagdot{color:var(--flag);font-size:.8em;margin-left:4px}
+.body{padding:4px 16px 16px;background:var(--card)}
+.pitch{border-left:3px solid var(--gold);padding:8px 12px;margin:8px 0 12px;font-style:italic}
+.pron{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:14px system-ui,sans-serif;margin-bottom:10px}
+.pron b{font-family:Georgia,serif;font-size:15px}
+.vnote{color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0 12px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:14px system-ui,sans-serif}
+.cell i{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h4{margin:12px 0 4px;font:700 12px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+p{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{font:12px system-ui,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.confirm{margin-top:12px;border:1px dashed var(--flag);border-radius:10px;padding:8px 12px;font:14px system-ui,sans-serif;color:var(--flag)}
+.notes{border:1px solid var(--flag);border-radius:14px;padding:12px 16px;margin:12px 0;background:var(--panel);font:14px system-ui,sans-serif}
+.notes li{margin:4px 0}
+#quiz{display:none;border:1px solid var(--gold);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--panel)}
+#quiz .q{font-size:1.1rem;margin-bottom:8px}
+#qa{display:none;font:15px system-ui,sans-serif;margin-top:8px}
+.empty{color:var(--mute);padding:14px;font:14px system-ui,sans-serif}
+@media print{header .bar,header .chips,#quiz{display:none}details{border:none}.body{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Featured Vineyards · Floor Reference</small>Caroline — Wine List Guide</h1>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search grape, region, producer, aroma, pairing…" aria-label="Search the wine list">
+    <button id="expand">Open all</button>
+    <button id="quizBtn">Quiz me</button>
+    <button id="theme">Light / Dark</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div id="quiz">
+    <div class="q" id="qq"></div>
+    <button id="qreveal">Reveal</button> <button id="qnext">Next wine</button> <button id="qclose">Close</button>
+    <div id="qa"></div>
+  </div>
+  <div id="list"></div>
+  <details class="notes">
+    <summary><b>⚠ List notes to confirm before service</b> (typos, prices, labels)</summary>
+    <ul id="notes"></ul>
+  </details>
+  <p class="vnote" style="font-family:system-ui,sans-serif">Profiles describe each wine's typical house style, written from general wine knowledge rather than producer tech sheets. Check the bottle or importer sheet before quoting vintage-specific details to a guest. Prices are glass / bottle as printed.</p>
+</main>
+<script>
+var SECS=[
+ {k:"Sparkling",c:"var(--spark)"},
+ {k:"Rosé",c:"var(--rose)"},
+ {k:"White",c:"var(--white)"},
+ {k:"Red",c:"var(--red)"},
+ {k:"Reserve Bottles",c:"var(--gold)"}
+];
+var W=[
+/* ---------- SPARKLING ---------- */
+{s:"Sparkling",n:"Gloria Ferrer Brut",sub:"Sonoma, CA · NV",gl:14,bt:56,
+ grape:"Pinot Noir-led, with Chardonnay",style:"Traditional-method sparkling, dry",region:"Carneros, Sonoma County, California",
+ pron:"GLOR-ee-uh fuh-RAIR",say:"Gloria Ferrer",lang:"en-US",
+ pitch:"Classic dry California bubbles made the Champagne way: crisp apple, citrus and a little toast.",
+ story:"Founded in 1986 by the Ferrer family of Freixenet, Spain's big Cava house. It was the first sparkling house in Sonoma's Carneros district and is named for Gloria Ferrer, wife of José Ferrer. The cool Carneros fog and wind keep the grapes' acid high, which is exactly what sparkling needs.",
+ nose:"Green apple, pear, lemon zest, toasted almond, light brioche",palate:"Dry, crisp acidity, fine steady bead, clean citrus finish",
+ temp:"42–46°F (6–8°C)",glass:"Flute or tulip; a white wine glass shows more aroma",
+ pair:"Oysters, fried starters, salty snacks, crudo, anything fried",tags:["bubbles","crisp","value"]},
+{s:"Sparkling",n:"Mumm Napa Brut Rosé",sub:"Napa Valley, CA · NV",gl:13,bt:52,
+ grape:"Pinot Noir and Chardonnay, with a splash of still Pinot Noir for color",style:"Traditional-method rosé sparkling, dry",region:"Napa Valley (Rutherford winery), California",
+ pron:"MUM NAP-uh brute roh-ZAY",say:"Mumm Napa Brut Rosé",lang:"en-US",
+ pitch:"Napa sparkling from the Champagne house G.H. Mumm: strawberry, cherry and a dry, crisp finish.",
+ story:"G.H. Mumm of Champagne set up Mumm Napa in the late 1970s and early 1980s to make traditional-method sparkling from Napa and Carneros fruit. The rosé gets its color from blending in a small amount of still red Pinot Noir before the second fermentation.",
+ nose:"Strawberry, red cherry, rose petal, orange zest, light toast",palate:"Dry, bright red-berry fruit, creamy mousse, crisp finish",
+ temp:"42–46°F (6–8°C)",glass:"Flute or tulip",
+ pair:"Salmon, tuna crudo, charcuterie, duck, berry desserts, brunch",tags:["bubbles","fruity","value"]},
+{s:"Sparkling",n:"Lallier Brut Série R.019",sub:"Aÿ, Champagne, France",gl:null,bt:110,
+ grape:"Pinot Noir-led, with Chardonnay (Grand Cru Aÿ heart)",style:"Champagne, Brut, non-vintage multi-year blend",region:"Aÿ, Vallée de la Marne, Champagne",
+ pron:"lahl-YAY · ah-EE · SAY-ree AIR",say:"Lallier, Aÿ",lang:"fr-FR",
+ pitch:"True Champagne from a Grand Cru village of Pinot Noir: richer, toasty and serious, but still fresh.",
+ story:"Lallier is a Champagne house based in Aÿ, one of the most famous Grand Cru villages for Pinot Noir, founded in 1906. The Série R (“Réflexion”) line is built around one harvest with reserve wines added. The number gives the base year, so R.019 is built on the 2019 harvest. Aÿ Pinot gives the wine its body and red-fruit depth.",
+ nose:"Brioche, baked apple, pear, lemon curd, white flowers, chalk",palate:"Dry, fuller-bodied for a Brut, creamy bubbles, long mineral-toasty finish",
+ temp:"45–48°F (7–9°C)",glass:"Tulip or white wine glass (shows the brioche better than a flute)",
+ pair:"Caviar, lobster, fried chicken, gougères, roast poultry, aged cheeses",tags:["bubbles","splurge","old world"],
+ confirm:"List prints “Champange”, which should read Champagne. Confirm the dosage and disgorgement date on the back label before quoting them."},
+/* ---------- ROSÉ ---------- */
+{s:"Rosé",n:"Mr. Pink Rosé",sub:"Columbia Valley, WA",gl:12,bt:48,
+ grape:"Washington blend; check the label for the grapes",style:"Dry still rosé",region:"Columbia Valley, Washington",
+ pron:"MISS-ter PINK",say:"Mister Pink",lang:"en-US",
+ pitch:"A dry, easy Washington rosé: watermelon, strawberry and a crisp, refreshing finish.",
+ story:"Columbia Valley is Washington's big umbrella AVA, east of the Cascades. It has hot sunny days, cold nights and desert conditions, so the fruit comes in ripe and keeps its bright acid. That makes it a good place for clean, fruit-forward rosé.",
+ nose:"Watermelon, strawberry, pink grapefruit, white flowers",palate:"Dry, light body, crisp acid, juicy red-fruit finish",
+ temp:"45–50°F (7–10°C)",glass:"White wine glass",
+ pair:"Salads, goat cheese, grilled shrimp, patio snacks, light pasta",tags:["crisp","fruity","value","washington"],
+ confirm:"Confirm the producer and grapes from the bottle; I'm not certain which winery makes this label."},
+{s:"Rosé",n:"Studio by Miraval Rosé",sub:"Provence, France",gl:15,bt:60,
+ grape:"Cinsault, Grenache, Rolle (Vermentino), Tibouren (typical blend)",style:"Pale, dry Provence-style rosé",region:"Provence coast, France",
+ pron:"STOO-dee-oh by meer-ah-VAHL",say:"Studio by Miraval",lang:"fr-FR",
+ pitch:"Pale, bone-dry Provence rosé from Château Miraval's coastal line: citrus, white peach and a salty, mineral finish.",
+ story:"Studio is the more affordable line from Château Miraval, the Provence estate behind one of the world's best-known rosés, made with the Perrin family of Château de Beaucastel. It's sourced from vineyards close to the Mediterranean, which gives it a saline, coastal freshness.",
+ nose:"White peach, lemon zest, red currant, herbs, sea spray",palate:"Very dry, light, crisp, saline-mineral finish",
+ temp:"45–50°F (7–10°C)",glass:"White wine glass",
+ pair:"Seafood, Niçoise salad, grilled fish, Mediterranean mezze",tags:["crisp","old world"],
+ confirm:"The list says Côtes de Provence. Studio has often been labeled IGP Méditerranée rather than Côtes de Provence, so check the label."},
+/* ---------- WHITE ---------- */
+{s:"White",n:"Ponzi Pinot Gris",sub:"Willamette Valley, OR",gl:13,bt:52,
+ grape:"Pinot Gris",style:"Dry, medium-bodied, unoaked white",region:"Willamette Valley, Oregon",
+ pron:"PON-zee PEE-noh GREE",say:"Ponzi Pinot Gris",lang:"en-US",
+ pitch:"From one of Oregon's founding families: ripe pear, white peach and a bright, juicy finish.",
+ story:"Dick and Nancy Ponzi founded Ponzi Vineyards in 1970. They were among the original Willamette Valley pioneers and early champions of Pinot Gris in Oregon. Oregon Pinot Gris sits in a sweet spot: fuller than Italian Pinot Grigio, but fresher and less rich than Alsace.",
+ nose:"Pear, white peach, honeydew, honeysuckle, citrus",palate:"Dry, medium body, round texture with bright acid",
+ temp:"45–50°F (7–10°C)",glass:"White wine glass",
+ pair:"Roast chicken, pork, crab, Thai or Vietnamese dishes, salads",tags:["crisp","fruity","oregon"]},
+{s:"White",n:"Pewsey Vale Dry Riesling",sub:"Eden Valley, Australia",gl:13,bt:52,
+ grape:"Riesling",style:"Bone-dry, high-acid Riesling (screwcap)",region:"Eden Valley, South Australia",
+ pron:"PEW-zee VALE",say:"Pewsey Vale, Eden Valley",lang:"en-AU",
+ pitch:"Bone-dry Aussie Riesling, all lime and lemon with a racy, mineral snap. Not sweet at all.",
+ story:"Pewsey Vale was first planted in 1847. The Hill-Smith family of Yalumba replanted it in 1961 in the high, cool Eden Valley. Eden Valley and nearby Clare Valley are Australia's Riesling heartland, known for dry, citrus-driven, long-lived wines bottled under screwcap.",
+ nose:"Lime, lemon, green apple, orange blossom, wet stone",palate:"Bone dry, racy acid, light body, long citrus finish; develops toast with age",
+ temp:"43–48°F (6–9°C)",glass:"Riesling or white wine glass",
+ pair:"Spicy food, sushi, oysters, Thai, pork belly, fried fish",tags:["crisp","dry","new world"],
+ confirm:"Tell guests it's dry so nobody expects the sweet German style."},
+{s:"White",n:"Drumheller Chardonnay",sub:"Columbia Valley, WA",gl:12,bt:48,
+ grape:"Chardonnay",style:"Medium-bodied, lightly oaked Chardonnay",region:"Columbia Valley, Washington",
+ pron:"DRUM-hell-er",say:"Drumheller",lang:"en-US",
+ pitch:"A balanced Washington Chardonnay: apple and pear with a touch of vanilla. Not too buttery.",
+ story:"A value-tier Washington label from the Columbia Valley. Warm days and cold desert nights give ripe fruit that keeps its acid, so Washington Chardonnay usually lands between crisp and creamy.",
+ nose:"Yellow apple, pear, lemon, light vanilla and toast",palate:"Medium body, soft creaminess, fresh acid",
+ temp:"48–52°F (9–11°C)",glass:"White wine glass",
+ pair:"Roast chicken, pasta with cream sauces, crab cakes, salmon",tags:["rich white","value","washington"],
+ confirm:"Confirm the producer and oak details from the tech sheet."},
+{s:"White",n:"Stag's Leap Chardonnay",sub:"California",gl:15,bt:60,
+ grape:"Chardonnay",style:"Rich, oak-touched California Chardonnay",region:"California (check whether the label says Napa Valley)",
+ pron:"STAGZ LEEP",say:"Stag's Leap",lang:"en-US",
+ pitch:"A classic California Chardonnay: ripe apple and citrus, a creamy texture and a toasty oak finish.",
+ story:"The Stag's Leap name comes from Napa's Stags Leap District. There are two separate wineries: Stag's Leap Wine Cellars, whose 1973 Cabernet won the red side of the 1976 Judgment of Paris, and Stags' Leap Winery. Make sure you know which one is on this bottle.",
+ nose:"Ripe apple, Meyer lemon, pear, vanilla, toasted oak",palate:"Medium-full body, creamy texture, balanced acid",
+ temp:"48–52°F (9–11°C)",glass:"Chardonnay or wide-bowl white glass",
+ pair:"Lobster, scallops, roast chicken, creamy pastas, corn dishes",tags:["rich white"],
+ confirm:"Which Stag's Leap is it: Wine Cellars (e.g. “Karia,” Napa Valley) or Stags' Leap Winery? Also check the appellation, since the list says only California."},
+{s:"White",n:"CL Butaud ‘Frenchy’ Texas White",sub:"Texas",gl:13,bt:52,
+ grape:"Check the label; a Texas white blend",style:"Dry white, Texas-grown",region:"Texas (likely High Plains fruit)",
+ pron:"see-ELL byoo-TOH · FREN-chee",say:"C L Butaud, Frenchy",lang:"en-US",
+ pitch:"A small-production Texas white with a European lean: fresh, dry and a fun local pick.",
+ story:"CL Butaud is winemaker Randy Hester's Texas label, made in small lots from Texas-grown fruit, much of it from the High Plains near Lubbock, where most of the state's wine grapes grow. It's a good bottle for guests who want something local.",
+ nose:"Stone fruit, citrus, white flowers, light herbs",palate:"Dry, medium body, fresh acid",
+ temp:"45–50°F (7–10°C)",glass:"White wine glass",
+ pair:"Gulf seafood, grilled fish, chicken, salads, local cheeses",tags:["texas","crisp"],
+ confirm:"The list prints “Buraud”; the producer is CL Butaud. Confirm the grapes and vintage from the bottle, because I don't have reliable details on ‘Frenchy.’"},
+{s:"White",n:"Daou Sauvignon Blanc",sub:"Paso Robles, CA",gl:14,bt:56,
+ grape:"Sauvignon Blanc",style:"Fresh, fruit-forward Sauvignon Blanc",region:"Paso Robles, Central Coast, California",
+ pron:"DOW (rhymes with “wow”)",say:"Dow",lang:"en-US",
+ pitch:"A sunny California Sauvignon Blanc: grapefruit, melon and a little tropical fruit, crisp but round.",
+ story:"Brothers Georges and Daniel Daou, Lebanese-born engineers, founded DAOU in 2007 on a hilltop in Paso Robles' Adelaida District. The brand grew fast and was later sold to Treasury Wine Estates. Paso Sauvignon Blanc is riper and rounder than Sancerre or New Zealand.",
+ nose:"Grapefruit, lemon, honeydew, pineapple, fresh-cut grass",palate:"Light-medium body, crisp acid, juicy citrus-melon finish",
+ temp:"43–48°F (6–9°C)",glass:"White wine glass",
+ pair:"Goat cheese, salads, ceviche, shellfish, herb-driven dishes",tags:["crisp","fruity"]},
+{s:"White",n:"Four Graces Pinot Blanc",sub:"Dundee Hills, OR",gl:13,bt:52,
+ grape:"Pinot Blanc",style:"Dry, crisp, unoaked white",region:"Dundee Hills, Willamette Valley, Oregon",
+ pron:"FOR GRAY-sez PEE-noh BLAHNK",say:"Four Graces Pinot Blanc",lang:"en-US",
+ pitch:"An Oregon Pinot Blanc: crisp apple, pear and a hint of almond, light and clean.",
+ story:"The Four Graces is a Dundee Hills estate named for the founding family's four daughters. Pinot Blanc is a white mutation of Pinot Noir and makes subtle, crisp wines in Oregon's cool climate.",
+ nose:"Green apple, pear, lemon, white flowers, almond",palate:"Dry, light-medium body, crisp, gently round",
+ temp:"45–50°F (7–10°C)",glass:"White wine glass",
+ pair:"Shellfish, light fish, salads, vegetable dishes, soft cheeses",tags:["crisp","oregon"],
+ confirm:"Check whether the label reads Dundee Hills or the broader Willamette Valley."},
+/* ---------- RED ---------- */
+{s:"Red",n:"Au Bon Climat Pinot Noir",sub:"Santa Barbara, CA",gl:15,bt:60,
+ grape:"Pinot Noir",style:"Elegant, Burgundian-leaning Pinot Noir",region:"Santa Barbara County, California",
+ pron:"oh bohn klee-MAH",say:"Au Bon Climat",lang:"fr-FR",
+ pitch:"A cult Santa Barbara producer making Pinot the Burgundy way: red cherry, spice and lighter alcohol.",
+ story:"The late Jim Clendenen founded Au Bon Climat (“ABC”) in 1982. In French the name means “a well-exposed vineyard.” Jim pushed for balanced, lower-alcohol, food-friendly Pinot and Chardonnay when California was going big and ripe. He was a legend of the Santa Maria Valley and Bien Nacido Vineyard.",
+ nose:"Red cherry, raspberry, cranberry, baking spice, forest floor",palate:"Light-medium body, silky tannin, bright acid",
+ temp:"58–62°F (14–17°C)",glass:"Burgundy bowl",
+ pair:"Salmon, duck, roast chicken, mushrooms, pork tenderloin",tags:["light red","earthy"]},
+{s:"Red",n:"Cloudline Pinot Noir",sub:"Willamette Valley, OR",gl:14,bt:56,
+ grape:"Pinot Noir",style:"Bright, silky Oregon Pinot Noir",region:"Willamette Valley, Oregon",
+ pron:"KLOWD-line",say:"Cloudline",lang:"en-US",
+ pitch:"Oregon Pinot with a Burgundy pedigree: bright red cherry, rose and a silky finish.",
+ story:"Véronique Drouhin-Boss of Burgundy's Maison Joseph Drouhin, also winemaker at Domaine Drouhin Oregon, created Cloudline in 2003 as an approachable Willamette Pinot made from sourced fruit.",
+ nose:"Red cherry, raspberry, rose, light spice, earth",palate:"Light-medium body, fine tannin, fresh acid",
+ temp:"58–62°F (14–17°C)",glass:"Burgundy bowl",
+ pair:"Salmon, pork, mushroom dishes, roast chicken, charcuterie",tags:["light red","oregon","value"]},
+{s:"Red",n:"Tablas Creek Rhône Blend",sub:"Paso Robles, CA",gl:15,bt:60,
+ grape:"Grenache, Syrah, Mourvèdre (+ Counoise), with the exact mix depending on the bottling",style:"Southern-Rhône-style red blend",region:"Adelaida District, Paso Robles, California",
+ pron:"TAH-bluhs CREEK · ROHN",say:"Tablas Creek",lang:"en-US",
+ pitch:"From the partnership with Château de Beaucastel: a Châteauneuf-style blend with dark fruit, pepper and herbs.",
+ story:"Tablas Creek is a partnership between the Perrin family of Château de Beaucastel in Châteauneuf-du-Pape and importer Robert Haas, founded in 1989. They brought Rhône vine cuttings from Beaucastel, and their nursery supplied much of California's Rhône movement. The estate is farmed organically and regeneratively.",
+ nose:"Blackberry, red plum, black pepper, garrigue herbs, leather",palate:"Medium-full body, juicy, soft-to-medium tannin, savory finish",
+ temp:"60–64°F (16–18°C)",glass:"Universal red or Rhône/Syrah glass",
+ pair:"Lamb, grilled sausage, ratatouille, braised meats, BBQ",tags:["bold red","earthy"],
+ confirm:"Which Tablas bottling is it: Patelin de Tablas, Côtes de Tablas or Esprit? At this price it's most likely Patelin."},
+{s:"Red",n:"Clendenen Family Gamay",sub:"Santa Maria, CA",gl:20,bt:80,
+ grape:"Gamay",style:"Light, juicy, Beaujolais-style red",region:"Santa Maria Valley, Santa Barbara County, California",
+ pron:"CLEN-den-en · ga-MAY",say:"Clendenen Family Gamay",lang:"en-US",
+ pitch:"A rare California Gamay from Jim Clendenen's family label: juicy red berries and violets. Great slightly chilled.",
+ story:"Clendenen Family Vineyards is the family label of Jim Clendenen of Au Bon Climat, used for more personal and unusual bottlings. California Gamay is rare. Think of it as a Santa Maria take on Beaujolais. At $20 it's the priciest red by the glass, so it's worth explaining why.",
+ nose:"Raspberry, cranberry, red cherry, violet, white pepper",palate:"Light body, juicy acid, very soft tannin",
+ temp:"55–58°F (13–14°C), lightly chilled",glass:"Burgundy bowl",
+ pair:"Charcuterie, roast chicken, turkey, salmon, pâté, mushrooms",tags:["light red","fruity"],
+ confirm:"Confirm the grape and vintage on the bottle. At $20/$80 it's the highest by-the-glass price on the list."},
+{s:"Red",n:"Becker Vineyards Malbec",sub:"Texas",gl:13,bt:52,
+ grape:"Malbec",style:"Ripe, medium-full Malbec",region:"Texas (Stonewall, Hill Country winery; fruit often from the High Plains)",
+ pron:"BECK-er · MAHL-beck",say:"Becker Vineyards Malbec",lang:"en-US",
+ pitch:"A Texas Malbec from a Hill Country pioneer: plum, blackberry and violets. Great with brisket.",
+ story:"Dr. Richard and Bunny Becker founded Becker Vineyards in 1992 in Stonewall, near Fredericksburg in the Texas Hill Country. It's known for its lavender fields and its role in building the modern Texas wine scene. Malbec takes well to the hot, high-elevation Texas High Plains.",
+ nose:"Plum, blackberry, violet, cocoa, sweet spice",palate:"Medium-full body, soft-to-medium tannin, ripe fruit",
+ temp:"60–64°F (16–18°C)",glass:"Universal red",
+ pair:"Brisket, steak, BBQ, empanadas, burgers",tags:["bold red","texas","value"],
+ confirm:"Check the label for the appellation (Texas vs. Texas High Plains)."},
+{s:"Red",n:"Boomtown Merlot",sub:"Columbia Valley, WA",gl:13,bt:52,
+ grape:"Merlot",style:"Plush, fruit-forward Merlot",region:"Columbia Valley, Washington",
+ pron:"BOOM-town",say:"Boomtown Merlot",lang:"en-US",
+ pitch:"A soft, plush Washington Merlot: black cherry, plum and a touch of mocha.",
+ story:"Boomtown is a value label from Washington's Walla Walla area (associated with Dusted Valley). Washington Merlot is a regional strength: ripe fruit with more structure and freshness than many warm-climate Merlots.",
+ nose:"Black cherry, plum, blackberry, mocha, light herb",palate:"Medium body, soft tannin, smooth finish",
+ temp:"60–64°F (16–18°C)",glass:"Bordeaux / universal red",
+ pair:"Pork chops, burgers, pasta bolognese, roast chicken",tags:["bold red","value","washington"],
+ confirm:"The list prints “Colombia”; it should be Columbia Valley. Confirm the producer link to Dusted Valley."},
+{s:"Red",n:"Banshee ‘Mordecai’ Red Blend",sub:"California",gl:14,bt:56,
+ grape:"Cabernet Sauvignon-led proprietary blend (often with Syrah, Merlot, Zinfandel and others)",style:"Plush, dark-fruited red blend",region:"California (Banshee is based in Healdsburg, Sonoma)",
+ pron:"BAN-shee · MOR-deh-kye",say:"Banshee, Mordecai",lang:"en-US",
+ pitch:"A rich, crowd-pleasing California red blend: blackberry, mocha and a smooth finish.",
+ story:"Banshee is a Healdsburg, Sonoma producer known for approachable, stylish wines. Mordecai is their kitchen-sink red blend, layering several varieties for depth and a plush texture.",
+ nose:"Blackberry, black cherry, mocha, vanilla, baking spice",palate:"Full body, ripe fruit, soft-to-medium tannin",
+ temp:"60–65°F (16–18°C)",glass:"Bordeaux / universal red",
+ pair:"Short rib, burgers, BBQ, steak frites, hard cheeses",tags:["bold red"],
+ confirm:"The blend changes by vintage, so check the back label for this year's grapes."},
+{s:"Red",n:"Drumheller Cabernet Sauvignon",sub:"Columbia Valley, WA",gl:12,bt:52,
+ grape:"Cabernet Sauvignon",style:"Medium-full, fruit-forward Cabernet",region:"Columbia Valley, Washington",
+ pron:"DRUM-hell-er",say:"Drumheller Cabernet Sauvignon",lang:"en-US",
+ pitch:"An easygoing Washington Cab: black cherry, blackberry and a hint of cedar. The best value red on the list.",
+ story:"A value-tier Washington label. Columbia Valley Cabernet gets plenty of desert sun for ripe fruit, while cold nights keep it fresh and structured.",
+ nose:"Black cherry, blackberry, cassis, cedar, light vanilla",palate:"Medium-full body, medium tannin, fruit-forward",
+ temp:"60–65°F (16–18°C)",glass:"Bordeaux",
+ pair:"Burgers, steak, lamb, mushroom dishes",tags:["bold red","value","washington"],
+ confirm:"Check the price: $12 glass / $52 bottle breaks the 4× pattern used across the list (the Drumheller Chardonnay is $12 / $48)."},
+{s:"Red",n:"Benziger Cabernet Sauvignon",sub:"Sonoma, CA",gl:15,bt:60,
+ grape:"Cabernet Sauvignon",style:"Structured Sonoma Cabernet",region:"Sonoma County, California",
+ pron:"BEN-zig-er",say:"Benziger",lang:"en-US",
+ pitch:"Sonoma Cabernet from a family known for green farming: cassis, black cherry, herbs and cocoa.",
+ story:"The Benziger family settled on Sonoma Mountain in Glen Ellen in 1980. They became known as pioneers of biodynamic and sustainable farming in California. Sonoma Cab tends to be a bit more savory and restrained than Napa.",
+ nose:"Cassis, black cherry, dried herbs, cocoa, cedar",palate:"Medium-full body, firm but polished tannin",
+ temp:"60–65°F (16–18°C)",glass:"Bordeaux",
+ pair:"Ribeye, lamb chops, braised beef, aged cheddar",tags:["bold red"]},
+{s:"Red",n:"Neyers Zinfandel",sub:"Borden Ranch, CA",gl:15,bt:60,
+ grape:"Zinfandel",style:"Brambly, spicy, juicy Zinfandel",region:"Borden Ranch AVA (Lodi), California",
+ pron:"NYE-erz · ZIN-fun-dell",say:"Neyers Zinfandel",lang:"en-US",
+ pitch:"A Zinfandel with real character: brambly raspberry, blackberry and black pepper, juicy rather than jammy.",
+ story:"Bruce and Barbara Neyers founded Neyers Vineyards in 1992. Bruce spent years with importer Kermit Lynch, so the wines lean balanced and old-world in spirit. Borden Ranch is a sub-AVA of Lodi, California's Zinfandel heartland, with old vines and warm days cooled by Delta breezes.",
+ nose:"Raspberry, blackberry, black pepper, clove, dried herbs",palate:"Medium-full body, juicy acid, moderate tannin, spicy finish",
+ temp:"60–64°F (16–18°C)",glass:"Universal red",
+ pair:"BBQ ribs, pizza, sausage, lamb burgers, brisket",tags:["bold red","fruity"],
+ confirm:"Check the pronunciation of Neyers (NYE-erz vs NAY-erz) with the rep."},
+/* ---------- RESERVE BOTTLES ---------- */
+{s:"Reserve Bottles",n:"FEL Savoy Vineyard Pinot Noir 2017",sub:"Anderson Valley, CA",gl:null,bt:120,
+ grape:"Pinot Noir",style:"Single-vineyard cool-climate Pinot Noir with some age",region:"Savoy Vineyard, Anderson Valley, Mendocino County, California",
+ pron:"FELL · SAV-oy",say:"F E L, Savoy Vineyard",lang:"en-US",
+ pitch:"A single-vineyard Anderson Valley Pinot with a few years in bottle: dark cherry and forest floor, silky and layered.",
+ story:"FEL is Cliff Lede's Anderson Valley label, named for his mother, Florence Elsie Lede. Anderson Valley is a cool, foggy Mendocino valley near the Pacific and one of California's top Pinot spots. Savoy is a benchmark vineyard there. With bottle age, the 2017 is moving from fresh fruit into savory, earthy notes.",
+ nose:"Dark cherry, raspberry, dried rose, forest floor, cola, baking spice",palate:"Medium body, silky tannin, bright acid, savory finish",
+ temp:"58–62°F (14–17°C)",glass:"Burgundy bowl",
+ pair:"Duck, lamb, mushroom risotto, quail, salmon",tags:["light red","earthy","splurge"],
+ confirm:"Location error on the list: Anderson Valley is in California (Mendocino), not Oregon. Fix “OR” to “CA.”"},
+{s:"Reserve Bottles",n:"Justin Cabernet Sauvignon 2018",sub:"California (Paso Robles)",gl:null,bt:95,
+ grape:"Cabernet Sauvignon",style:"Plush, ripe Paso Robles Cabernet",region:"Paso Robles, Central Coast, California",
+ pron:"JUS-tin",say:"Justin Cabernet Sauvignon",lang:"en-US",
+ pitch:"A rich, crowd-favorite Paso Robles Cab: blackcurrant, cherry, vanilla and a smooth finish.",
+ story:"Justin and Deborah Baldwin founded JUSTIN in Paso Robles in 1981, and its Isosceles blend helped put Paso Cabernet on the map. The winery is now owned by The Wonderful Company. Paso's hot days and very cold nights make plush, ripe Cabernet that still holds its acid.",
+ nose:"Blackcurrant, black cherry, vanilla, cocoa, sweet spice",palate:"Full body, ripe fruit, smooth medium tannin",
+ temp:"62–65°F (17–18°C)",glass:"Bordeaux",
+ pair:"Steak, prime rib, short rib, burgers, BBQ",tags:["bold red","splurge"],
+ confirm:"The label reads Paso Robles; the list says California."},
+{s:"Reserve Bottles",n:"Chateau Montelena Cabernet Sauvignon 2016",sub:"Napa Valley, CA",gl:null,bt:130,
+ grape:"Cabernet Sauvignon (with small amounts of other Bordeaux varieties)",style:"Classic, structured Napa Cabernet",region:"Napa Valley (estate in Calistoga), California",
+ pron:"SHA-toh mon-teh-LAY-nuh",say:"Chateau Montelena",lang:"en-US",
+ pitch:"A piece of history: the Napa estate whose Chardonnay won the 1976 Judgment of Paris. 2016 is a great Napa vintage, now drinking beautifully.",
+ story:"Alfred Tubbs founded Chateau Montelena in 1882 in Calistoga. The Barrett family revived it in 1972, and its 1973 Chardonnay famously beat top white Burgundies at the 1976 Paris Tasting (the story behind the film Bottle Shock). This is the Napa Valley Cabernet rather than the Estate bottling. 2016 was a warm, balanced vintage widely rated among Napa's best.",
+ nose:"Cassis, black cherry, cedar, tobacco, graphite, dried herbs",palate:"Full body, fine firm tannin, fresh acid, long finish",
+ temp:"62–65°F (17–18°C)",glass:"Bordeaux",
+ pair:"Dry-aged ribeye, lamb rack, filet with demi-glace, aged hard cheeses",tags:["bold red","splurge"],
+ confirm:"Decant 30–60 minutes. Confirm it's the Napa Valley bottling and not the Estate."}
+];
+var NOTES=[
+ "Lallier: “Champange” should be spelled Champagne.",
+ "CL Butaud: printed as “Buraud”; the producer is CL Butaud.",
+ "Boomtown: “Colombia Valley” should be Columbia Valley.",
+ "FEL Savoy Vineyard: Anderson Valley is in California (Mendocino), not Oregon.",
+ "Drumheller Cabernet: $12 / $52 breaks the 4× glass-to-bottle pattern used everywhere else (the Chardonnay is $12 / $48). Check which price is right.",
+ "Studio by Miraval: printed as Côtes de Provence. Check the label; Studio has often been labeled IGP Méditerranée.",
+ "Stag's Leap Chardonnay: confirm Stag's Leap Wine Cellars vs. Stags' Leap Winery, plus the appellation.",
+ "Tablas Creek: confirm which bottling it is (likely Patelin de Tablas).",
+ "Justin: the label says Paso Robles; the list says California.",
+ "Mr. Pink and CL Butaud ‘Frenchy’: confirm the producer and grapes off the bottle."
+];
+var CHIPS=[["all","All"],["bubbles","Bubbles"],["crisp","Crisp & light"],["rich white","Rich white"],["light red","Light red"],["bold red","Bold red"],["earthy","Earthy"],["texas","Texas"],["oregon","Oregon"],["washington","Washington"],["value","Value"],["splurge","Splurge"]];
+var filt="all",openAll=false;
+function money(w){return (w.gl?"$"+w.gl+" gl":"")+(w.gl?"<span>$"+w.bt+" btl</span>":"$"+w.bt+" btl<span>bottle only</span>")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function card(w,i){
+ return '<details class="wine" data-i="'+i+'"'+(openAll?" open":"")+'><summary><span class="wn">'+esc(w.n)+(w.confirm?'<span class="flagdot" title="Has a confirm note">●</span>':'')+'</span><span class="price">'+money(w)+'</span><span class="wsub">'+esc(w.sub)+' · '+esc(w.grape.split(/[,(]/)[0])+'</span></summary>'+
+ '<div class="body"><div class="pitch">“'+esc(w.pitch)+'”</div>'+
+ '<div class="pron"><button class="say" data-i="'+i+'" aria-label="Pronounce">🔊</button><b>'+esc(w.pron)+'</b><span class="vnote" id="v'+i+'"></span></div>'+
+ '<div class="grid"><div class="cell"><i>Grape</i>'+esc(w.grape)+'</div><div class="cell"><i>Style</i>'+esc(w.style)+'</div><div class="cell"><i>Where</i>'+esc(w.region)+'</div><div class="cell"><i>Serve</i>'+esc(w.temp)+'</div><div class="cell"><i>Glass</i>'+esc(w.glass)+'</div><div class="cell"><i>Price</i>'+(w.gl?'$'+w.gl+' glass · ':'')+'$'+w.bt+' bottle</div></div>'+
+ '<h4>Producer story</h4><p>'+esc(w.story)+'</p>'+
+ '<h4>Aromas</h4><p>'+esc(w.nose)+'</p><h4>Palate</h4><p>'+esc(w.palate)+'</p>'+
+ '<h4>Pair with</h4><p>'+esc(w.pair)+'</p>'+
+ '<div class="tags">'+w.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>'+
+ (w.confirm?'<div class="confirm">⚠ Confirm: '+esc(w.confirm)+'</div>':'')+'</div></details>';
+}
+function render(){
+ var q=document.getElementById("q").value.trim().toLowerCase(),h="",total=0;
+ SECS.forEach(function(S){
+  var rows=[];
+  W.forEach(function(w,i){
+   if(w.s!==S.k)return;
+   if(filt!=="all"&&w.tags.indexOf(filt)<0)return;
+   if(q){var hay=[w.n,w.sub,w.grape,w.style,w.region,w.nose,w.palate,w.pair,w.story,w.tags.join(" ")].join(" ").toLowerCase();if(hay.indexOf(q)<0)return;}
+   rows.push(card(w,i));
+  });
+  total+=rows.length;
+  if(rows.length)h+='<details class="sec" open style="--c:'+S.c+'"><summary>'+S.k+'<span class="count">'+rows.length+' wine'+(rows.length>1?'s':'')+'</span></summary>'+rows.join('')+'</details>';
+ });
+ document.getElementById("list").innerHTML=h||'<div class="empty">No wines match. Try a grape, a region or a food.</div>';
+}
+var voices=[];
+function loadV(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV;}
+function speak(i){
+ var w=W[i],note=document.getElementById("v"+i);
+ if(!("speechSynthesis" in window)){note.textContent="Speech isn't available on this device.";return;}
+ loadV();
+ var exact=voices.filter(function(v){return v.lang.replace("_","-")===w.lang});
+ var near=voices.filter(function(v){return v.lang.slice(0,2)===w.lang.slice(0,2)});
+ var v=exact[0]||near[0]||null;
+ var u=new SpeechSynthesisUtterance(w.say);u.lang=w.lang;u.rate=.85;if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+ note.textContent=v?("Voice: "+v.name+" ("+v.lang+")"):("No "+w.lang+" voice installed; your device may use its default accent.");
+}
+document.addEventListener("click",function(e){var b=e.target.closest(".say");if(b){e.preventDefault();speak(+b.dataset.i);}});
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("expand").onclick=function(){openAll=!openAll;this.textContent=openAll?"Close all":"Open all";render();};
+document.getElementById("theme").onclick=function(){document.body.classList.toggle("light")};
+var chipsEl=document.getElementById("chips");
+chipsEl.innerHTML=CHIPS.map(function(c){return '<button class="chip'+(c[0]==="all"?" on":"")+'" data-t="'+c[0]+'">'+c[1]+'</button>'}).join('');
+chipsEl.onclick=function(e){var b=e.target.closest(".chip");if(!b)return;filt=b.dataset.t;[].forEach.call(chipsEl.children,function(x){x.classList.toggle("on",x===b)});render();};
+document.getElementById("notes").innerHTML=NOTES.map(function(n){return "<li>"+esc(n)+"</li>"}).join("");
+/* quiz */
+var qi=-1,QT=["grape","region","price","pitch","pair"];
+function nextQ(){
+ qi=Math.floor(Math.random()*W.length);var w=W[qi],t=QT[Math.floor(Math.random()*QT.length)],qs;
+ if(t==="grape")qs="What grape(s) is <b>"+esc(w.n)+"</b>?";
+ else if(t==="region")qs="Where is <b>"+esc(w.n)+"</b> from?";
+ else if(t==="price")qs="What does <b>"+esc(w.n)+"</b> cost?";
+ else if(t==="pitch")qs="Give your tableside pitch for <b>"+esc(w.n)+"</b>.";
+ else qs="What would you pair with <b>"+esc(w.n)+"</b>?";
+ document.getElementById("qq").innerHTML=qs;
+ var a={grape:w.grape,region:w.region,price:(w.gl?"$"+w.gl+" glass / ":"")+"$"+w.bt+" bottle",pitch:w.pitch,pair:w.pair}[t];
+ var qa=document.getElementById("qa");qa.innerHTML="<b>Answer:</b> "+esc(a)+"<br><span class='vnote'>"+esc(w.pron)+" · "+esc(w.temp)+"</span>";qa.style.display="none";
+}
+document.getElementById("quizBtn").onclick=function(){document.getElementById("quiz").style.display="block";nextQ();window.scrollTo(0,0)};
+document.getElementById("qreveal").onclick=function(){document.getElementById("qa").style.display="block"};
+document.getElementById("qnext").onclick=nextQ;
+document.getElementById("qclose").onclick=function(){document.getElementById("quiz").style.display="none"};
+render();
+</script>
+</body>
+</html>
